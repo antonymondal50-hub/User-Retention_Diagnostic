@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Retention Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100">
+
+    <!-- Dashboard Container -->
+    <div class="min-h-screen p-6 md:p-10">
+
+        <!-- Header -->
+        <header class="mb-8 md:mb-12">
+            <h1 class="text-3xl md:text-5xl font-bold text-white mb-2">User Retention & Churn Diagnostic</h1>
+            <p class="text-lg md:text-xl text-gray-400">Deep dive into why users are leaving and what drives retention.</p>
+        </header>
+
+        <!-- Main Grid for Metrics and Charts -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-8">
+            <!-- Metric Card: Overall Retention -->
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-700">
+                <p class="text-sm text-gray-400 font-medium">Monthly Churn Rate</p>
+                <h2 class="text-4xl font-bold mt-1 text-red-400">12.5%</h2>
+                <div class="text-sm text-gray-400 flex items-center mt-2">
+                    <span class="text-red-400 mr-1">&#9660;</span> 1.2% since last month
+                </div>
+            </div>
+
+            <!-- Metric Card: Avg. Active Users -->
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-700">
+                <p class="text-sm text-gray-400 font-medium">D30 Retention</p>
+                <h2 class="text-4xl font-bold mt-1 text-green-400">22.8%</h2>
+                <div class="text-sm text-gray-400 flex items-center mt-2">
+                    <span class="text-green-400 mr-1">&#9650;</span> 0.5% since last month
+                </div>
+            </div>
+
+            <!-- Metric Card: Key Retention Lever -->
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-700">
+                <p class="text-sm text-gray-400 font-medium">Retention Lever</p>
+                <h2 class="text-2xl font-bold mt-1 text-blue-400">"Invite a friend"</h2>
+                <div class="text-sm text-gray-400 mt-2">
+                    Users who did this in the first 3 days retained 2.8x more.
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1: Cohort Retention Curves -->
+        <div class="bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-700 mb-8">
+            <h3 class="text-xl font-semibold mb-4 text-white">Cohort Retention Curves</h3>
+            <p class="text-gray-400 text-sm mb-4">How well do our users retain over time, segmented by when they signed up? The steeper the drop-off, the faster we lose users.</p>
+            <div class="bg-gray-900 p-4 rounded-xl">
+                <canvas id="retentionChart" class="w-full h-80"></canvas>
+            </div>
+        </div>
+
+        <!-- Section 2: Churn Breakdown by Segment -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 mb-8">
+            <!-- Churn by Device -->
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-700">
+                <h3 class="text-xl font-semibold mb-4 text-white">Churn Breakdown by Device</h3>
+                <p class="text-gray-400 text-sm mb-4">Is churn higher on a specific platform? A high churn on mobile might indicate a poor user experience.</p>
+                <div class="bg-gray-900 p-4 rounded-xl">
+                    <canvas id="deviceChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Churn by Channel -->
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-700">
+                <h3 class="text-xl font-semibold mb-4 text-white">Churn Breakdown by Channel</h3>
+                <p class="text-gray-400 text-sm mb-4">Are we attracting low-quality users from certain marketing channels? Focus on channels with the highest retention.</p>
+                <div class="bg-gray-900 p-4 rounded-xl">
+                    <canvas id="channelChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Section 3: Retention Levers & Feature Fatigue -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 mb-8">
+             <!-- Retention Levers -->
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-700">
+                <h3 class="text-xl font-semibold mb-4 text-white">Top Retention Levers</h3>
+                <p class="text-gray-400 text-sm mb-4">This shows specific user actions that correlate with significantly higher retention. Focus onboarding on these actions.</p>
+                <div class="bg-gray-900 p-4 rounded-xl">
+                    <canvas id="leversChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Predictive Churn Model -->
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-700">
+                <h3 class="text-xl font-semibold mb-4 text-white">Predictive Churn Model</h3>
+                <p class="text-gray-400 text-sm mb-4">A simulated list of users with the highest probability of churning in the next 30 days. These users are prime targets for proactive intervention.</p>
+                <div class="bg-gray-900 p-4 rounded-xl max-h-96 overflow-y-auto">
+                    <table class="min-w-full text-sm text-left text-gray-400">
+                        <thead class="text-xs text-gray-300 uppercase bg-gray-800 sticky top-0">
+                            <tr>
+                                <th scope="col" class="px-6 py-3">User ID</th>
+                                <th scope="col" class="px-6 py-3">Churn Probability</th>
+                                <th scope="col" class="px-6 py-3">Last Activity</th>
+                            </tr>
+                        </thead>
+                        <tbody id="churnUsersTable">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="scripts.js"></script>
+</body>
+</html>
